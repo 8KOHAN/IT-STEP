@@ -1,5 +1,10 @@
+from django.contrib import messages
 from django.shortcuts import render
+from django.urls import reverse_lazy
 from django.views.generic import TemplateView
+from django.views.generic.edit import FormView
+
+from .forms import ComplaintForm
 
 from .content import FeatureCard, Milestone, NewsCard, TeamMember
 
@@ -141,6 +146,33 @@ class ContactsView(TemplateView):
                 "contact_data": {
                     "location": "Одеська область, Україна",
                     "message": "Будемо раді відповісти на запитання про продукцію та пасіку.",
+                },
+            }
+        )
+        return context
+
+
+class ComplaintView(FormView):
+    template_name = "complaint.html"
+    form_class = ComplaintForm
+    success_url = reverse_lazy("complaint")
+
+    def form_valid(self, form):
+        form.save()
+        messages.success(
+            self.request,
+            "Скаргу успішно надіслано. Дякуємо, що допомагаєте нам ставати кращими.",
+        )
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(
+            {
+                "active_page": "complaint",
+                "complaint_data": {
+                    "title": "Форма скарги",
+                    "description": "Розкажіть, що сталося, — ми уважно розглянемо ваше звернення.",
                 },
             }
         )

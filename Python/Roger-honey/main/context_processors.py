@@ -10,6 +10,7 @@ def base_data(request):
         NavigationItem("Пасіки", "apiary-list", "apiaries"),
         NavigationItem("Щоденник", "news", "news"),
         NavigationItem("Контакти", "contacts", "contacts"),
+        NavigationItem("Скарга", "complaint", "complaint"),
     ]
     footer_links = navigation + [
         NavigationItem("Пасічник", "management", "management"),

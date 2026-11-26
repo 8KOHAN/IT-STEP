@@ -1,3 +1,4 @@
+
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -20,6 +21,20 @@ class Category(models.Model):
         verbose_name = "Категорія"
         verbose_name_plural = "Категорії"
 
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(name=""),
+                name="cat_name_not_empty",
+            ),
+        ]
+
+        indexes = [
+            models.Index(
+                fields=["parent", "name"],
+                name="cat_parent_name_idx",
+            ),
+        ]
+
     def __str__(self):
         return self.name
 
@@ -41,6 +56,28 @@ class Product(models.Model):
         verbose_name = "Продукт"
         verbose_name_plural = "Продукти"
 
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(name=""),
+                name="prod_name_not_empty",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(price__gt=0),
+                name="prod_price_positive",
+            ),
+        ]
+
+        indexes = [
+            models.Index(
+                fields=["category", "price"],
+                name="prod_cat_price_idx",
+            ),
+            models.Index(
+                fields=["name"],
+                name="prod_name_idx",
+            ),
+        ]
+
     def __str__(self):
         return self.name
 
@@ -50,12 +87,43 @@ class Apiary(models.Model):
     location = models.CharField(max_length=180, verbose_name="Розташування")
     description = models.TextField(verbose_name="Опис")
     hive_count = models.PositiveIntegerField(default=0, verbose_name="Кількість вуликів")
-    established_year = models.PositiveSmallIntegerField(null=True, blank=True, verbose_name="Рік заснування")
+    established_year = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        verbose_name="Рік заснування",
+    )
 
     class Meta:
         ordering = ("name",)
         verbose_name = "Пасіка"
         verbose_name_plural = "Пасіки"
+
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    ~models.Q(name="")
+                    & ~models.Q(location="")
+                ),
+                name="apiary_name_loc",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(established_year__isnull=True)
+                    | (
+                        models.Q(established_year__gte=1800)
+                        & models.Q(established_year__lte=2100)
+                    )
+                ),
+                name="apiary_year_range",
+            ),
+        ]
+
+        indexes = [
+            models.Index(
+                fields=["location"],
+                name="apiary_location_idx",
+            ),
+        ]
 
     def __str__(self):
         return self.name
@@ -72,6 +140,24 @@ class Article(models.Model):
         ordering = ("title",)
         verbose_name = "Стаття"
         verbose_name_plural = "Статті"
+
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(title=""),
+                name="article_title_not_empty",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(excerpt=""),
+                name="article_excerpt_not_empty",
+            ),
+        ]
+
+        indexes = [
+            models.Index(
+                fields=["is_published", "title"],
+                name="article_pub_title_idx",
+            ),
+        ]
 
     def __str__(self):
         return self.title
@@ -92,6 +178,27 @@ class Review(models.Model):
         ordering = ("-created_at",)
         verbose_name = "Відгук"
         verbose_name_plural = "Відгуки"
+
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(rating__gte=1, rating__lte=5),
+                name="review_rating_range",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    ~models.Q(author_name="")
+                    & ~models.Q(text="")
+                ),
+                name="review_fields_not_empty",
+            ),
+        ]
+
+        indexes = [
+            models.Index(
+                fields=["is_published", "-created_at"],
+                name="review_pub_created_idx",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.author_name} — {self.rating}/5"
