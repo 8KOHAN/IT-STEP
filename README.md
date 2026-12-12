@@ -1,4 +1,4 @@
-# IT-STEP 
+# IT-STEP
 
 This repository contains my educational projects and homework completed as part of my studies at the **IT STEP** Academy. The works are grouped by programming languages and technologies, which makes it easy to navigate and track progress.
 
